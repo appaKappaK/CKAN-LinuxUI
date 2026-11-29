@@ -12,10 +12,6 @@ A native Linux desktop app for the Comprehensive Kerbal Archive Network (CKAN), 
 
 > **Known issue:** May report a crash when closing.
 
-## Status
-
-LinuxGUI is under passive development.
-
 ## Installation
 
 CKAN Linux is available for **x86-64 Linux**. Choose the installation method
@@ -23,7 +19,7 @@ for your distribution:
 
 ### Ubuntu, Debian, Fedora, and similar distributions
 
-A [graphical installer beta](https://github.com/appaKappaK/CKAN-LinuxUI/releases/tag/ckan-linux-installer-beta.1)
+A [graphical installer beta](https://github.com/appaKappaK/CKAN-LinuxUI/releases)
 is available for common Linux systems. Download and extract the ZIP,
 then open `CKAN-Linux-Installer`. Some file managers may ask to allow it
 to run first. The download includes the app and does not require Git or the
@@ -31,6 +27,10 @@ to run first. The download includes the app and does not require Git or the
 
 It installs CKAN Linux under `~/.local` without replacing an existing `ckan`
 command. Find it in your application menu, or run `~/.local/bin/ckan-linux`.
+
+To check for a newer CKAN Linux release, open Settings and select **Check for
+updates**. When an update is available, you can download and open its installer
+from Settings.
 
 ### NixOS
 
@@ -63,9 +63,8 @@ cd CKAN-LinuxUI
 
 ## What This Fork Adds
 
-- A native Linux desktop app, launched as `ckan-linux`.
-- A separate `ckan-linux` command that does not replace an existing `ckan`
-  installation.
+This fork adds a native Linux desktop app with a `ckan-linux` command that
+does not replace an existing `ckan` installation.
 
 The former WinForms and terminal interfaces are not included in this fork.
 
