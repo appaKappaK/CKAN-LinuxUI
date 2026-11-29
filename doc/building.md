@@ -4,6 +4,9 @@ CKAN Linux targets .NET 8 and uses a Cake Frosting build project. Mono,
 WinForms, ILRepack, and the old combined `ckan.exe` are not part of this fork's
 build.
 
+For the dev launcher, source layout, and logs, see the
+[developer guide](../LinuxGUI/README.md).
+
 ## Requirements
 
 - A Linux x86-64 environment

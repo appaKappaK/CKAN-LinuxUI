@@ -1,5 +1,7 @@
 # Using CKAN Linux
 
+## First run and browsing
+
 The app starts on the mod browser for the current instance. When no saved
 browser filter is active, the default mod list is `Installed`, so cleanup and
 updates are the first view instead of the full catalog. If no installed mods are
@@ -12,15 +14,6 @@ shell. Pick a registered instance from the table, then use `Open Install` to
 load the mod browser. Invalid or unavailable instance paths are reported inline
 in the picker instead of taking over the app with a separate error page.
 
-The first-run picker can be stress-tested in development with fake entries:
-
-```bash
-CKAN_LINUX_DEV_FAKE_INSTANCES=1 ./scripts/run-linuxgui-dev.sh
-```
-
-Fake entries are only for dev UI testing; they are not written as real CKAN
-instances.
-
 Refreshing the catalog temporarily replaces the browser rows with the matching
 skeleton table until the reload finishes. During that work the header action
 changes from `Reload` to `Reloading...`. On cold start, catalog loading uses
@@ -29,6 +22,8 @@ reload. An explicit reload now reopens the current CKAN registry from disk
 before rebuilding the browser and rescans unmanaged `GameData` DLLs, so changes
 made outside the current session, including manually installed DLL mods such as
 `scatterer`, are reflected without closing and reopening CKAN Linux.
+
+## Review and apply changes
 
 Actions are queued before they are applied. Use the `Review` tab to inspect
 what CKAN Linux is about to do:
@@ -39,6 +34,8 @@ what CKAN Linux is about to do:
 - removable auto-installed dependencies that are no longer needed
 - conflicts or provider choices that need user input
 - optional recommendations, suggestions, and supported integration mods
+
+## Selecting mods
 
 The mod browser supports normal desktop multi-selection. Shift-click selects a
 continuous range, while Ctrl-click adds or removes individual rows. When more
@@ -69,6 +66,8 @@ Long overwrite and conflict-style prompts also use a scrollable detail block so
 the confirmation buttons remain reachable even when the prompt includes a large
 file list.
 
+## Maintenance and history
+
 The `Mods` menu includes maintenance actions for large cleanup passes:
 
 - `Clean up missing installed mods` immediately removes stale CKAN registry
@@ -98,6 +97,8 @@ Installation-history snapshots are kept unless you opt in to cleanup. In
 Settings, enable `Prune installation history older than 30 days` if you want
 CKAN Linux to remove old snapshot files when opening history or when the option
 is enabled.
+
+## Filters
 
 The active filter popout includes `External` for catalogued mods that are
 present locally but were not installed through CKAN. `Replaceable` appears only

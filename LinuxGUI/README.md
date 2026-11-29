@@ -50,6 +50,14 @@ Launch the Linux shell with a separate XDG home:
 ./scripts/run-linuxgui-dev.sh
 ```
 
+To test the first-run instance picker with fake entries, run:
+
+```bash
+CKAN_LINUX_DEV_FAKE_INSTANCES=1 ./scripts/run-linuxgui-dev.sh
+```
+
+Fake entries are for UI testing and are not saved as real CKAN instances.
+
 The launcher uses separate configuration and app-data paths, but it links the
 host CKAN repository and download-cache directories into the dev home when
 they exist and the corresponding dev directories are absent or empty. Those
