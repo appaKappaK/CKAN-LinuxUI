@@ -94,4 +94,5 @@ LinuxGUI/KSP_UI_ASSET_SHORTLIST.md
 
 # secrets
 .env
+.env.*
 .continuerc.json
