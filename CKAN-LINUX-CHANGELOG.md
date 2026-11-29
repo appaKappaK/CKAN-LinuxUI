@@ -7,7 +7,7 @@ New releases use CKAN Linux semantic versions and release dates in their heading
 as unreleased until publication. Older dated entries predate CKAN Linux
 versioning.
 
-## Unreleased
+## 2026-11-09
 
 ## 0.1.0-beta.2 — 2026-11-29
 
