@@ -46,21 +46,13 @@ cd CKAN-LinuxUI
 nix --extra-experimental-features 'nix-command flakes' profile add .#default
 ```
 
-Launch **CKAN Linux** from your app menu, or run `ckan-linux`. If it doesn't
-appear in the app menu immediately, log out and back in. If both
-`nix-command` and `flakes` are already enabled, the
-`--extra-experimental-features` option can be left out. The package uses a
-Nix profile rather than the `~/.local` installer.
-After installation, you can delete the cloned `CKAN-LinuxUI` folder. Keep it
-if you want to update from the same checkout later.
-
-For removal and reinstall instructions, see the
-[developer guide](LinuxGUI/README.md#nixos-package).
+Launch **CKAN Linux** from your app menu, or run `ckan-linux`. For updates,
+removal, and troubleshooting, see the [NixOS guide](doc/nixos.md).
 
 ### Build from source
 
 On conventional Linux distributions, you can also build and install from source
-using Git and the .NET 8 SDK:
+using Git and a .NET SDK (8 or newer):
 
 ```bash
 git clone -b dev https://github.com/appaKappaK/CKAN-LinuxUI.git
@@ -79,10 +71,10 @@ The former WinForms and terminal interfaces are not included in this fork.
 
 ## Development
 
-Build steps, packaging, the dev launcher, logs, and the visual-test
-workflow are documented in [`LinuxGUI/README.md`](LinuxGUI/README.md).
-An optional CLI build for scripting and recovery is described in
-[`doc/building.md`](doc/building.md).
+The [developer guide](LinuxGUI/README.md) covers the source layout, dev
+launcher, and logs. The [build guide](doc/building.md) covers build targets,
+packaging, and tests. See the [usage guide](doc/linuxgui-usage.md) for details
+on the browser and mod-management workflow.
 
 Report problems with the Linux app on this repository's
 [issue tracker](https://github.com/appaKappaK/CKAN-LinuxUI/issues/new).

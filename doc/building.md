@@ -1,13 +1,13 @@
 # Building CKAN Linux
 
-CKAN Linux uses the .NET 8 SDK and a Cake Frosting build project. Mono,
+CKAN Linux targets .NET 8 and uses a Cake Frosting build project. Mono,
 WinForms, ILRepack, and the old combined `ckan.exe` are not part of this fork's
 build.
 
 ## Requirements
 
 - A Linux x86-64 environment
-- .NET 8 SDK
+- .NET 8 SDK or newer (the build tool can run on a newer installed runtime)
 - A POSIX-compatible shell
 - Git
 
@@ -31,6 +31,12 @@ Outputs:
 Use `./build.sh LinuxGUI` to publish without staging the package, or
 `./build.sh LinuxGUIPackage` to name the package target explicitly.
 
+## Local source install
+
+Run `./scripts/install-linuxgui.sh` to build and install under `~/.local`.
+Use `--prefix PATH` to choose another installation prefix. The install replaces
+existing CKAN Linux app files at that prefix.
+
 ## Graphical installer ZIP
 
 Build the self-contained Linux x64 app and its graphical installer (requires
@@ -43,7 +49,10 @@ bash scripts/build-release-installer.sh
 The ZIP is written to
 `_build/release-installer/CKAN-Linux-Installer-linux-x64.zip`. Extract it and
 open `CKAN-Linux-Installer` to install the app under `~/.local`. Git and the
-.NET SDK are required to build the ZIP, but not to install from it.
+.NET SDK are required to build the ZIP, but not to install from it. The
+installer replaces existing CKAN Linux app files under `~/.local`. Its optional
+cleanup removes the extracted installer and a matching ZIP alongside it; CKAN
+settings and game data are preserved.
 
 ## Optional CLI
 
