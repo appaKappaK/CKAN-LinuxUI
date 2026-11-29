@@ -112,7 +112,7 @@ internal sealed class InstallerWindow : Window
         var minimumDisplay = Task.Delay(TimeSpan.FromSeconds(1));
         try
         {
-            var script = Path.Combine(bundle, "install-files.sh");
+            var script = Path.Combine(bundle, "build", "install-files.sh");
             var installFiles = Path.Combine(bundle, "install-files");
             var start = new ProcessStartInfo("/bin/bash") { UseShellExecute = false, RedirectStandardError = true, RedirectStandardOutput = true };
             start.ArgumentList.Add(script);
@@ -176,7 +176,8 @@ internal sealed class InstallerWindow : Window
             var archive = MatchingArchive();
             if (archive != null) File.Delete(archive);
             Directory.Delete(Path.Combine(bundle, "install-files"), true);
-            File.Delete(Path.Combine(bundle, "install-files.sh"));
+            File.Delete(Path.Combine(bundle, "build", "install-files.sh"));
+            Directory.Delete(Path.Combine(bundle, "build"));
             File.Delete(Path.Combine(bundle, ".ckan-linux-installer-bundle"));
             if (Environment.ProcessPath is string executable && Path.GetDirectoryName(executable) == Path.TrimEndingDirectorySeparator(bundle)) File.Delete(executable);
             Finish(open);

@@ -12,6 +12,9 @@ archive = root / '_build/release-installer/CKAN-Linux-Installer-linux-x64.zip'
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     temp = Path(temp)
     subprocess.run(['unzip', '-q', str(archive), '-d', str(temp)], check=True)
+    bundle = temp / 'CKAN-Linux-Installer'
+    assert (bundle / 'build/install-files.sh').is_file(), 'Installer helper is missing from build folder'
+    assert not (bundle / 'install-files.sh').exists(), 'Installer helper is visible in bundle root'
     home = temp / 'home'
     home.mkdir()
     script = r'''
