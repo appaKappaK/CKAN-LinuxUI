@@ -2,8 +2,14 @@
 
 This file tracks the Linux-first shell work added in this repository.
 It is intentionally separate from upstream CKAN release notes in `CHANGELOG.md`.
+New releases use CKAN Linux semantic versions and release dates in their headings
+(for example, `## 0.1.0-beta.2 — YYYY-MM-DD`). Upcoming releases are marked
+as unreleased until publication. Older dated entries predate CKAN Linux
+versioning.
 
 ## Unreleased
+
+## 0.1.0-beta.2 — 2026-11-29
 
 ### NixOS
 - Added a Nix package for x86-64 Linux, including an application menu entry and icon. Installation and mod management have been tested on NixOS.
@@ -16,7 +22,12 @@ It is intentionally separate from upstream CKAN release notes in `CHANGELOG.md`.
 - Refresh repositories when opening the first registered instance.
 - Show the loading skeleton during startup and prevent overlapping catalog loads and brief empty-result screens.
 
+### CKAN Linux Updates
+- Added a separate CKAN Linux app version and release checks in Settings, with optional checks on launch.
+- For local x86-64 installations, offer newer compatible releases through a verified installer download. Nix installations continue to update through Nix.
+
 ### Installer
+- Moved the installer helper script into the bundle's build folder to make the graphical installer easier to identify.
 - Added a graphical Linux x64 installer for the prebuilt app, with optional cleanup of its matching ZIP and extracted files and an option to open CKAN Linux when finished.
 
 ## 2026-11-09
