@@ -34,14 +34,14 @@ from Settings.
 
 ### NixOS
 
-The Nix package is available from the `dev` branch. It has been tested on
-NixOS with KSP instance registration and mod installation. The graphical
-installer above does not run on a default NixOS setup.
+The Nix package has been tested on NixOS with KSP instance registration and mod
+installation. The graphical installer above does not run on a default NixOS
+setup.
 
 To install it, open a terminal and run:
 
 ```bash
-git clone -b dev https://github.com/appaKappaK/CKAN-LinuxUI.git
+git clone https://github.com/appaKappaK/CKAN-LinuxUI.git
 cd CKAN-LinuxUI
 nix --extra-experimental-features 'nix-command flakes' profile add .#default
 ```
@@ -55,10 +55,9 @@ On conventional Linux distributions, you can also build and install from source
 using Git and a .NET SDK (8 or newer):
 
 ```bash
-git clone -b dev https://github.com/appaKappaK/CKAN-LinuxUI.git
+git clone https://github.com/appaKappaK/CKAN-LinuxUI.git
 cd CKAN-LinuxUI
 ./scripts/install-linuxgui.sh
-~/.local/bin/ckan-linux
 ```
 
 ## What This Fork Adds
