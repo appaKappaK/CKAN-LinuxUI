@@ -170,6 +170,11 @@
     "hash": "sha256-7RPZmR8k9zKKMjnIx0Ci2TvQ9iYfN1moxHXQfTp7O5Q="
   },
   {
+    "pname": "NuGet.Versioning",
+    "version": "6.11.1",
+    "hash": "sha256-fl8lyChMjV7Sp8keAP7CdXZh7ARN/mU39T3gG74jDWY="
+  },
+  {
     "pname": "Nullable",
     "version": "1.3.1",
     "hash": "sha256-5x5+l+7YhKjlBR9GEFKrZ8uewyB7eNxMAREwITDJmUM="

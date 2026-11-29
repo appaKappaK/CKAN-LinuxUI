@@ -54,6 +54,19 @@ installer replaces existing CKAN Linux app files under `~/.local`. Its optional
 cleanup removes the extracted installer and a matching ZIP alongside it; CKAN
 settings and game data are preserved.
 
+### Publishing an app update
+
+Set `CurrentVersion` in `LinuxGUI/Services/LinuxGuiUpdateService.cs` before
+building the release. Tag that commit with the same semantic version prefixed
+with `v` (for example, `v0.1.0-beta.2`) and attach
+`CKAN-Linux-Installer-linux-x64.zip` to its GitHub release. Each new app
+update needs a higher version. The app checks the asset against the SHA-256
+digest supplied by GitHub before opening the installer.
+
+Beta builds consider newer stable and prerelease versions. Stable builds
+consider stable releases. The installer update is available for the standard
+x86-64 installation under `~/.local`. Nix installations update through Nix.
+
 ## Optional CLI
 
 ```bash

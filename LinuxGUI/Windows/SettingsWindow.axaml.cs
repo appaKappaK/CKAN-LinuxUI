@@ -44,8 +44,7 @@ namespace CKAN.LinuxGUI
         public bool RepositoryMoved => viewModel.RepositoryMoved;
 
         public static bool CheckForUpdatesOnLaunchEnabled(GameInstance? instance)
-            => LinuxGuiUpdateService.SupportsReleaseChecks
-               && GetGuiSetting(instance,
+            => GetGuiSetting(instance,
                                 configuration => configuration.CheckForUpdatesOnLaunch,
                                 false);
 
@@ -137,9 +136,13 @@ namespace CKAN.LinuxGUI
                                                          Avalonia.Interactivity.RoutedEventArgs e)
             => await viewModel.CheckForUpdatesAsync();
 
-        private void OpenReleasesButton_OnClick(object? sender,
-                                                Avalonia.Interactivity.RoutedEventArgs e)
-            => viewModel.OpenLinuxGuiReleases();
+        private async void OpenReleasesButton_OnClick(object? sender,
+                                                      Avalonia.Interactivity.RoutedEventArgs e)
+        {
+            if (await viewModel.OpenReleaseOrUpdateAsync() &&
+                Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+                desktop.TryShutdown();
+        }
 
         private async void AddRepositoryButton_OnClick(object? sender,
                                                        Avalonia.Interactivity.RoutedEventArgs e)
@@ -271,9 +274,7 @@ namespace CKAN.LinuxGUI
             private Registry? registry;
             private readonly GameInstance? instance;
             private readonly LinuxGuiConfiguration? guiConfiguration;
-            private string latestLinuxGuiVersion = LinuxGuiUpdateService.SupportsReleaseChecks
-                ? "Not checked"
-                : "Not configured";
+            private string latestLinuxGuiVersion = "Not checked";
             private string latestCoreVersion = "Not checked";
             private string updateErrorMessage = "";
             private string downloadCacheSummary = "Calculating...";
@@ -303,7 +304,7 @@ namespace CKAN.LinuxGUI
                 RefreshRepositoryRows();
                 AuthTokenRows = new ObservableCollection<AuthTokenRow>();
                 RefreshAuthTokenRows();
-                LinuxGuiVersion = "Not versioned";
+                LinuxGuiVersion = LinuxGuiUpdateService.CurrentVersion;
                 BundledCoreVersion = Meta.ReleaseVersion.ToString();
                 DownloadCachePath = configuration?.DownloadCacheDir
                                     ?? GameInstanceManager.DefaultDownloadCacheDir;
@@ -428,7 +429,7 @@ namespace CKAN.LinuxGUI
 
             public bool ShowUpdateError => !string.IsNullOrWhiteSpace(UpdateErrorMessage);
 
-            public bool CanCheckLinuxGuiUpdates => LinuxGuiUpdateService.SupportsReleaseChecks;
+            public bool CanConfigureLaunchCheck => guiConfiguration != null;
 
             public bool UseDevBuilds
             {
@@ -445,11 +446,10 @@ namespace CKAN.LinuxGUI
 
             public bool CheckForUpdatesOnLaunch
             {
-                get => CanCheckLinuxGuiUpdates
-                       && (guiConfiguration?.CheckForUpdatesOnLaunch ?? false);
+                get => guiConfiguration?.CheckForUpdatesOnLaunch ?? false;
                 set
                 {
-                    if (CanCheckLinuxGuiUpdates && guiConfiguration != null)
+                    if (guiConfiguration != null)
                     {
                         guiConfiguration.CheckForUpdatesOnLaunch = value;
                         SaveGuiConfiguration();
@@ -947,24 +947,27 @@ namespace CKAN.LinuxGUI
                 AuthTokenStatusMessage = "";
             }
 
+            private LinuxGuiUpdateInfo? availableUpdate;
+            private bool downloading;
+            public string ReleaseAction => downloading ? "Downloading…" : availableUpdate == null ? "Open Releases" : "Install update";
+
             public async Task CheckForUpdatesAsync()
             {
-                await CheckLatestCoreVersionAsync();
-                if (!CanCheckLinuxGuiUpdates)
-                {
-                    LatestLinuxGuiVersion = "Not configured";
-                    UpdateErrorMessage = "";
-                    return;
-                }
-
+                if (downloading || LatestLinuxGuiVersion == "Checking...") return;
+                availableUpdate = null;
+                this.RaisePropertyChanged(nameof(ReleaseAction));
                 LatestLinuxGuiVersion = "Checking...";
+                await CheckLatestCoreVersionAsync();
                 UpdateErrorMessage = "";
 
                 try
                 {
-                    var update = await Task.Run(() => LinuxGuiUpdateService.GetLatest(includePrereleases: false,
+                    var update = await Task.Run(() => LinuxGuiUpdateService.GetLatest(includePrereleases: LinuxGuiUpdateService.CurrentVersion.Contains('-'),
                                                                                        configuration));
-                    LatestLinuxGuiVersion = update.DisplayVersion;
+                    LatestLinuxGuiVersion = update?.Version ?? "No updates available";
+                    if (update != null && LinuxGuiUpdateService.CanInstall && LinuxGuiUpdateService.IsNewerThanCurrent(update.Version))
+                        availableUpdate = update;
+                    this.RaisePropertyChanged(nameof(ReleaseAction));
                 }
                 catch (Exception ex)
                 {
@@ -985,12 +988,37 @@ namespace CKAN.LinuxGUI
                 LatestCoreVersion = await GetLatestCoreVersionTextAsync(includePrereleases: false);
             }
 
-            public void OpenLinuxGuiReleases()
+            public async Task<bool> OpenReleaseOrUpdateAsync()
             {
+                if (downloading) return false;
+                if (availableUpdate != null)
+                {
+                    if (mainWindowViewModel?.IsApplyingChanges == true)
+                    {
+                        UpdateErrorMessage = "Finish applying mod changes before updating CKAN Linux.";
+                        return false;
+                    }
+                    UpdateErrorMessage = "";
+                    downloading = true;
+                    this.RaisePropertyChanged(nameof(ReleaseAction));
+                    try
+                    {
+                        await LinuxGuiUpdateService.OpenInstallerAsync(availableUpdate);
+                        return true;
+                    }
+                    catch (Exception ex) { UpdateErrorMessage = ex.Message; }
+                    finally
+                    {
+                        downloading = false;
+                        this.RaisePropertyChanged(nameof(ReleaseAction));
+                    }
+                    return false;
+                }
                 if (!Utilities.ProcessStartURL(LinuxGuiUpdateService.ReleasesUrl))
                 {
                     UpdateErrorMessage = $"Could not open {LinuxGuiUpdateService.ReleasesUrl}.";
                 }
+                return false;
             }
 
             public async Task TryChangeCachePathAsync(string path)

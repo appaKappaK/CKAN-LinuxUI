@@ -371,8 +371,8 @@
           <CheckBox Grid.Row="1"
                     Classes="settings-check"
                     IsChecked="{Binding CheckForUpdatesOnLaunch}"
-                    IsEnabled="{Binding CanCheckLinuxGuiUpdates}"
-                    ToolTip.Tip="Enable after CKAN Linux has tagged releases and packaged update metadata."
+                    IsEnabled="{Binding CanConfigureLaunchCheck}"
+                    ToolTip.Tip="Notify me when a newer CKAN Linux release is available."
                     Content="Check for CKAN Linux updates on launch" />
           <Grid Grid.Row="2"
                 ColumnDefinitions="*,8,*"
@@ -386,8 +386,7 @@
                     Classes="settings-button compact"
                     HorizontalAlignment="Stretch"
                     Click="OpenReleasesButton_OnClick"
-                    ToolTip.Tip="Open CKAN Linux releases in your browser."
-                    Content="Open Releases" />
+                    Content="{Binding ReleaseAction}" />
           </Grid>
           <TextBlock Grid.Row="3"
                      Classes="card-error"

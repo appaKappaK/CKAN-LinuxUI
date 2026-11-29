@@ -202,9 +202,9 @@ namespace CKAN.LinuxGUI
 
             try
             {
-                var update = await Task.Run(() => LinuxGuiUpdateService.GetLatest(includePrereleases: false,
+                var update = await Task.Run(() => LinuxGuiUpdateService.GetLatest(includePrereleases: LinuxGuiUpdateService.CurrentVersion.Contains('-'),
                                                                                    viewModel.CurrentConfiguration));
-                if (!LinuxGuiUpdateService.IsNewerThanCurrent(update.Version))
+                if (update == null || !LinuxGuiUpdateService.IsNewerThanCurrent(update.Version))
                 {
                     return;
                 }
@@ -221,7 +221,7 @@ namespace CKAN.LinuxGUI
                 var channel = update.Prerelease ? "prerelease" : "release";
                 var choice = await ShowOwnedDialogAsync<int>(
                     new SimplePromptWindow(
-                        $"A newer CKAN Linux {channel} is available.\n\nCurrent CKAN Linux: {LinuxGuiUpdateService.CurrentVersion}\nLatest CKAN Linux: {update.DisplayVersion}\nBundled CKAN core: {Meta.ReleaseVersion}\n\nThis app will not install updates automatically. Open the CKAN Linux releases page to download the package you want.",
+                        $"A newer CKAN Linux {channel} is available.\n\nCurrent CKAN Linux: {LinuxGuiUpdateService.CurrentVersion}\nLatest CKAN Linux: {update.DisplayVersion}\nBundled CKAN core: {Meta.ReleaseVersion}\n\nYou can review this release online or check for updates in Settings.",
                         Array.Empty<string>(),
                         "Open Releases",
                         "Dismiss"));
