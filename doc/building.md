@@ -37,7 +37,7 @@ Build the self-contained Linux x64 app and its graphical installer (requires
 the `zip` command):
 
 ```bash
-DOTNET_ROLL_FORWARD=Major bash scripts/build-release-installer.sh
+bash scripts/build-release-installer.sh
 ```
 
 The ZIP is written to
