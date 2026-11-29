@@ -7,7 +7,7 @@ New releases use CKAN Linux semantic versions and release dates in their heading
 as unreleased until publication. Older dated entries predate CKAN Linux
 versioning.
 
-## 0.1.0-beta.2 — Unreleased
+## 0.1.0-beta.2 — 2026-11-29
 
 ### NixOS
 - Added a Nix package for x86-64 Linux, including an application menu entry and icon. Installation and mod management have been tested on NixOS.
