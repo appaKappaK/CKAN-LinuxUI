@@ -26,7 +26,7 @@ namespace CKAN.LinuxGUI.Services
         private static readonly Uri ReleasesApiUrl =
             new Uri("https://api.github.com/repos/appaKappaK/CKAN-LinuxUI/releases");
 
-        public const string CurrentVersion = "0.1.0-beta.2";
+        public const string CurrentVersion = "0.1.0-beta.3";
         private const string ArchiveName = "CKAN-Linux-Installer-linux-x64.zip";
         public static bool CanInstall => OperatingSystem.IsLinux()
             && System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64

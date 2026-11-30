@@ -7,7 +7,7 @@ New releases use CKAN Linux semantic versions and release dates in their heading
 as unreleased until publication. Older dated entries predate CKAN Linux
 versioning.
 
-## Unreleased
+## 0.1.0-beta.3 — 2026-11-30
 
 ### CKAN Linux Updates
 - Install verified updates from Settings and offer to restart CKAN Linux when installation finishes.
