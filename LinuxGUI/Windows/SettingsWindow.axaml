@@ -379,12 +379,14 @@
                 Margin="0,6,0,0">
             <Button Classes="settings-button compact"
                     HorizontalAlignment="Stretch"
+                    IsEnabled="{Binding UpdateCheckEnabled}"
                     Click="CheckForUpdatesButton_OnClick"
                     ToolTip.Tip="Check the latest upstream CKAN release and any configured CKAN Linux release."
                     Content="Check for updates" />
             <Button Grid.Column="2"
                     Classes="settings-button compact"
                     HorizontalAlignment="Stretch"
+                    IsEnabled="{Binding UpdateActionEnabled}"
                     Click="OpenReleasesButton_OnClick"
                     Content="{Binding ReleaseAction}" />
           </Grid>

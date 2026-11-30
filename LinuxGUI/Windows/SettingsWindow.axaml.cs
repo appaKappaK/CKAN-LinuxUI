@@ -35,6 +35,7 @@ namespace CKAN.LinuxGUI
             DataContext = viewModel;
             viewModel.RefreshCacheSummary();
             Opened += async (_, _) => await viewModel.CheckLatestCoreVersionAsync();
+            Closing += (_, e) => { if (viewModel.IsUpdateInProgress) e.Cancel = true; };
         }
 
         public bool RepositoryAdded => viewModel.RepositoryAdded;
@@ -949,11 +950,16 @@ namespace CKAN.LinuxGUI
 
             private LinuxGuiUpdateInfo? availableUpdate;
             private bool downloading;
-            public string ReleaseAction => downloading ? "Downloading…" : availableUpdate == null ? "Open Releases" : "Install update";
+            private static bool updateInstalled;
+            private string updateProgress = "";
+            public string ReleaseAction => downloading ? updateProgress : updateInstalled ? "Restart" : availableUpdate == null ? "Open Releases" : "Install update";
+            public bool IsUpdateInProgress => downloading;
+            public bool UpdateActionEnabled => !downloading;
+            public bool UpdateCheckEnabled => !downloading && !updateInstalled;
 
             public async Task CheckForUpdatesAsync()
             {
-                if (downloading || LatestLinuxGuiVersion == "Checking...") return;
+                if (downloading || updateInstalled || LatestLinuxGuiVersion == "Checking...") return;
                 availableUpdate = null;
                 this.RaisePropertyChanged(nameof(ReleaseAction));
                 LatestLinuxGuiVersion = "Checking...";
@@ -991,6 +997,22 @@ namespace CKAN.LinuxGUI
             public async Task<bool> OpenReleaseOrUpdateAsync()
             {
                 if (downloading) return false;
+                if (updateInstalled)
+                {
+                    if (mainWindowViewModel?.IsApplyingChanges == true)
+                    {
+                        UpdateErrorMessage = "Finish applying mod changes before restarting CKAN Linux.";
+                        return false;
+                    }
+                    try
+                    {
+                        var launcher = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin", "ckan-linux");
+                        using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(launcher) { UseShellExecute = false })
+                            ?? throw new IOException("Could not restart CKAN Linux.");
+                        return true;
+                    }
+                    catch (Exception ex) { UpdateErrorMessage = ex.Message; return false; }
+                }
                 if (availableUpdate != null)
                 {
                     if (mainWindowViewModel?.IsApplyingChanges == true)
@@ -1000,17 +1022,26 @@ namespace CKAN.LinuxGUI
                     }
                     UpdateErrorMessage = "";
                     downloading = true;
+                    updateProgress = "Downloading…";
                     this.RaisePropertyChanged(nameof(ReleaseAction));
+                    this.RaisePropertyChanged(nameof(UpdateActionEnabled));
+                    this.RaisePropertyChanged(nameof(UpdateCheckEnabled));
                     try
                     {
-                        await LinuxGuiUpdateService.OpenInstallerAsync(availableUpdate);
-                        return true;
+                        await LinuxGuiUpdateService.InstallUpdateAsync(availableUpdate, progress =>
+                        {
+                            updateProgress = progress;
+                            this.RaisePropertyChanged(nameof(ReleaseAction));
+                        });
+                        updateInstalled = true;
                     }
                     catch (Exception ex) { UpdateErrorMessage = ex.Message; }
                     finally
                     {
                         downloading = false;
                         this.RaisePropertyChanged(nameof(ReleaseAction));
+                        this.RaisePropertyChanged(nameof(UpdateActionEnabled));
+                        this.RaisePropertyChanged(nameof(UpdateCheckEnabled));
                     }
                     return false;
                 }

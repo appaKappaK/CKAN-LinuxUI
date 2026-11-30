@@ -29,8 +29,8 @@ It installs CKAN Linux under `~/.local` without replacing an existing `ckan`
 command. Find it in your application menu, or run `~/.local/bin/ckan-linux`.
 
 To check for a newer CKAN Linux release, open Settings and select **Check for
-updates**. When an update is available, you can download and open its installer
-from Settings.
+updates**. When an update is available, you can install it and restart CKAN
+Linux from Settings.
 
 ### NixOS
 

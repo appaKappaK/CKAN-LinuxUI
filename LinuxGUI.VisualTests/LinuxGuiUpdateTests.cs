@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
@@ -51,32 +52,75 @@ namespace CKAN.LinuxGUI.VisualTests
         }
 
         [Test]
-        public async Task DownloadedPackageStartsVerifiedInstaller()
+        public async Task VerifiedUpdateInstallsWithoutOpeningInstaller()
         {
-            var temp = Directory.CreateTempSubdirectory();
-            var marker = Path.Combine(temp.FullName, "launched");
+            var home = Directory.CreateTempSubdirectory("ckan-update-test-");
             try
             {
                 using var buffer = new MemoryStream();
                 using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, true))
                 {
+                    zip.CreateEntry("CKAN-Linux-Installer/CKAN-Linux-Installer");
                     zip.CreateEntry("CKAN-Linux-Installer/install-files/bin/ckan-linux");
                     zip.CreateEntry("CKAN-Linux-Installer/install-files/lib/ckan-linux/CKAN-LinuxGUI");
-                    using var writer = new StreamWriter(zip.CreateEntry("CKAN-Linux-Installer/CKAN-Linux-Installer").Open());
-                    writer.WriteLine("#!/bin/sh");
-                    writer.WriteLine($"echo \"$0\" > '{marker}'");
+                    using var script = new StreamWriter(zip.CreateEntry("CKAN-Linux-Installer/build/install-files.sh").Open());
+                    script.WriteLine("#!/bin/bash");
+                    script.WriteLine("printf installed > \"$2/installed\"");
                 }
                 var bytes = buffer.ToArray();
                 using var client = new HttpClient(new PackageResponse(bytes));
                 var update = new LinuxGuiUpdateInfo("v1.0.0", "stable", false, "", Convert.ToHexString(SHA256.HashData(bytes)));
-                await LinuxGuiUpdateService.DownloadAndOpenInstallerAsync(update, client);
-                Assert.That(SpinWait.SpinUntil(() => File.Exists(marker) && new FileInfo(marker).Length > 0, 5000));
-                var bundle = Directory.GetParent(File.ReadAllText(marker).Trim())!;
-                Assert.That(bundle.Name, Is.EqualTo("CKAN-Linux-Installer"));
-                Assert.That(bundle.Parent!.Name, Does.StartWith("ckan-linux-update-"));
-                bundle.Parent.Delete(true);
+                var states = new List<string>();
+
+                await LinuxGuiUpdateService.InstallDownloadedUpdateAsync(update, client, home.FullName, states.Add);
+
+                Assert.That(File.ReadAllText(Path.Combine(home.FullName, "installed")), Is.EqualTo("installed"));
+                Assert.That(states, Is.EqualTo(new[] { "Downloading…", "Installing…" }));
             }
-            finally { temp.Delete(true); }
+            finally { home.Delete(true); }
+        }
+
+        [Test]
+        public void UnverifiedUpdateDoesNotInstall()
+        {
+            var home = Directory.CreateTempSubdirectory("ckan-update-test-");
+            try
+            {
+                using var client = new HttpClient(new PackageResponse(new byte[] { 1, 2, 3 }));
+                var update = new LinuxGuiUpdateInfo("v1.0.0", "stable", false, "", new string('0', 64));
+                var states = new List<string>();
+                Assert.ThrowsAsync<InvalidDataException>(async () =>
+                    await LinuxGuiUpdateService.InstallDownloadedUpdateAsync(update, client, home.FullName, states.Add));
+                Assert.That(home.GetFileSystemInfos(), Is.Empty);
+                Assert.That(states, Is.EqualTo(new[] { "Downloading…" }));
+            }
+            finally { home.Delete(true); }
+        }
+
+        [Test]
+        public void FailedInstallationReportsError()
+        {
+            var home = Directory.CreateTempSubdirectory("ckan-update-test-");
+            try
+            {
+                using var buffer = new MemoryStream();
+                using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, true))
+                {
+                    zip.CreateEntry("CKAN-Linux-Installer/CKAN-Linux-Installer");
+                    zip.CreateEntry("CKAN-Linux-Installer/install-files/bin/ckan-linux");
+                    zip.CreateEntry("CKAN-Linux-Installer/install-files/lib/ckan-linux/CKAN-LinuxGUI");
+                    using var script = new StreamWriter(zip.CreateEntry("CKAN-Linux-Installer/build/install-files.sh").Open());
+                    script.WriteLine("#!/bin/bash");
+                    script.WriteLine("echo 'test install failure' >&2; exit 1");
+                }
+                var bytes = buffer.ToArray();
+                using var client = new HttpClient(new PackageResponse(bytes));
+                var update = new LinuxGuiUpdateInfo("v1.0.0", "stable", false, "", Convert.ToHexString(SHA256.HashData(bytes)));
+                var error = Assert.ThrowsAsync<IOException>(async () =>
+                    await LinuxGuiUpdateService.InstallDownloadedUpdateAsync(update, client, home.FullName, _ => { }));
+                Assert.That(error!.Message, Does.Contain("test install failure"));
+            }
+            finally { home.Delete(true); }
         }
 
         [Test]

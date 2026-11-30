@@ -66,31 +66,52 @@ namespace CKAN.LinuxGUI.Services
         public static bool IsNewerThanCurrent(string version)
             => SemanticVersion.Parse(version.TrimStart('v')) > SemanticVersion.Parse(CurrentVersion);
 
-        public static async Task OpenInstallerAsync(LinuxGuiUpdateInfo update)
+        public static Task InstallUpdateAsync(LinuxGuiUpdateInfo update, Action<string> report)
         {
             if (!CanInstall || !IsNewerThanCurrent(update.Version))
                 throw new InvalidOperationException("This installation is managed outside the local installer.");
-            await DownloadAndOpenInstallerAsync(update, DownloadClient);
+            return InstallDownloadedUpdateAsync(update, DownloadClient,
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local"), report);
         }
 
-        internal static async Task DownloadAndOpenInstallerAsync(LinuxGuiUpdateInfo update, HttpClient client)
+        internal static async Task InstallDownloadedUpdateAsync(LinuxGuiUpdateInfo update, HttpClient client,
+                                                                 string prefix, Action<string> report)
         {
             var temp = Directory.CreateTempSubdirectory("ckan-linux-update-");
             try
             {
+                report("Downloading…");
                 var archive = Path.Combine(temp.FullName, ArchiveName);
                 using (var source = await client.GetStreamAsync(ReleasesUrl + "/download/" + update.Version + "/" + ArchiveName))
                 using (var file = File.Create(archive))
                     await source.CopyToAsync(file);
                 await Task.Run(() => PrepareInstaller(archive, temp.FullName, update.Digest));
-                var executable = Path.Combine(temp.FullName, "CKAN-Linux-Installer", "CKAN-Linux-Installer");
-                using var installer = Process.Start(new ProcessStartInfo(executable) { UseShellExecute = false })
-                    ?? throw new IOException("Could not start the downloaded installer.");
+
+                report("Installing…");
+                var bundle = Path.Combine(temp.FullName, "CKAN-Linux-Installer");
+                var start = new ProcessStartInfo("/bin/bash")
+                {
+                    UseShellExecute = false,
+                    RedirectStandardError = true,
+                    RedirectStandardOutput = true,
+                };
+                start.ArgumentList.Add(Path.Combine(bundle, "build", "install-files.sh"));
+                start.ArgumentList.Add(Path.Combine(bundle, "install-files"));
+                start.ArgumentList.Add(prefix);
+                using var process = Process.Start(start) ?? throw new IOException("Could not start the update installer.");
+                var errorTask = process.StandardError.ReadToEndAsync();
+                var outputTask = process.StandardOutput.ReadToEndAsync();
+                await process.WaitForExitAsync();
+                var error = await errorTask;
+                await outputTask;
+                if (process.ExitCode != 0)
+                    throw new IOException(string.IsNullOrWhiteSpace(error) ? "The update could not be installed." : error.Trim());
             }
-            catch
+            finally
             {
-                temp.Delete(true);
-                throw;
+                try { temp.Delete(true); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
             }
         }
 
