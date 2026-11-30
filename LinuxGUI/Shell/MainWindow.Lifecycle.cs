@@ -221,26 +221,21 @@ namespace CKAN.LinuxGUI
                 var channel = update.Prerelease ? "prerelease" : "release";
                 var choice = await ShowOwnedDialogAsync<int>(
                     new SimplePromptWindow(
-                        $"A newer CKAN Linux {channel} is available.\n\nCurrent CKAN Linux: {LinuxGuiUpdateService.CurrentVersion}\nLatest CKAN Linux: {update.DisplayVersion}\nBundled CKAN core: {Meta.ReleaseVersion}\n\nYou can review this release online or check for updates in Settings.",
+                        $"A newer CKAN Linux {channel} is available.\n\nCurrent CKAN Linux: {LinuxGuiUpdateService.CurrentVersion}\nLatest CKAN Linux: {update.DisplayVersion}\nBundled CKAN core: {Meta.ReleaseVersion}\n\nOpen Settings to see update options.",
                         Array.Empty<string>(),
-                        "Open Releases",
+                        "Open Settings",
                         "Dismiss"));
 
-                if (choice == 0)
-                {
-                    if (!Utilities.ProcessStartURL(update.ReleaseUrl))
-                    {
-                        await ShowOwnedDialogAsync(
-                            new MessageDialogWindow("Open Releases",
-                                                    $"Could not open the CKAN Linux releases page.\n\n{update.ReleaseUrl}"));
-                    }
-                }
+                await HandleLaunchUpdateChoiceAsync(choice, () => OpenSettingsAsync(checkForUpdates: true));
             }
             catch
             {
                 // Launch update checks are opportunistic; failures should not interrupt startup.
             }
         }
+
+        internal static Task HandleLaunchUpdateChoiceAsync(int choice, Func<Task> openSettings)
+            => choice == 0 ? openSettings() : Task.CompletedTask;
 
         private void ConfigureRepositoryRefreshTimer()
         {

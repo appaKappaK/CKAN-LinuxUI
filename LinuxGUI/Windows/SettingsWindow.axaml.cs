@@ -28,13 +28,19 @@ namespace CKAN.LinuxGUI
         {
         }
 
-        public SettingsWindow(MainWindowViewModel? mainWindowViewModel)
+        public SettingsWindow(MainWindowViewModel? mainWindowViewModel, bool checkForUpdatesOnOpen = false)
         {
             InitializeComponent();
             viewModel = new WindowViewModel(mainWindowViewModel);
             DataContext = viewModel;
             viewModel.RefreshCacheSummary();
-            Opened += async (_, _) => await viewModel.CheckLatestCoreVersionAsync();
+            Opened += async (_, _) =>
+            {
+                if (checkForUpdatesOnOpen)
+                    await viewModel.CheckForUpdatesAsync();
+                else
+                    await viewModel.CheckLatestCoreVersionAsync();
+            };
             Closing += (_, e) => { if (viewModel.IsUpdateInProgress) e.Cancel = true; };
         }
 

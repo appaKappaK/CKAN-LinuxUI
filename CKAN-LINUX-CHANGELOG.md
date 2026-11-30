@@ -11,6 +11,7 @@ versioning.
 
 ### CKAN Linux Updates
 - Install verified updates from Settings and offer to restart CKAN Linux when installation finishes.
+- Let the launch update notice open Settings and check the available update.
 
 ## 0.1.0-beta.2 — 2026-11-30
 

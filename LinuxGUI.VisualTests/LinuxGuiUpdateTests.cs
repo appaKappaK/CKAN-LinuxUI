@@ -33,6 +33,18 @@ namespace CKAN.LinuxGUI.VisualTests
         }
 
         [Test]
+        public async Task LaunchUpdateNoticeOpensSettingsOnlyWhenSelected()
+        {
+            var opened = 0;
+            Task OpenSettings() { opened++; return Task.CompletedTask; }
+
+            await MainWindow.HandleLaunchUpdateChoiceAsync(1, OpenSettings);
+            Assert.That(opened, Is.Zero);
+            await MainWindow.HandleLaunchUpdateChoiceAsync(0, OpenSettings);
+            Assert.That(opened, Is.EqualTo(1));
+        }
+
+        [Test]
         public void EmptyReleaseListMeansNoUpdate()
         {
             Assert.That(LinuxGuiUpdateService.SelectRelease("[]", false), Is.Null);

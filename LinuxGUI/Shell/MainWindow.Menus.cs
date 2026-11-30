@@ -108,14 +108,14 @@ namespace CKAN.LinuxGUI
             await ShowOwnedDialogAsync(dialog);
         }
 
-        private async Task OpenSettingsAsync()
+        private async Task OpenSettingsAsync(bool checkForUpdates = false)
         {
             if (DataContext is not MainWindowViewModel viewModel)
             {
                 return;
             }
 
-            var dialog = new SettingsWindow(viewModel);
+            var dialog = new SettingsWindow(viewModel, checkForUpdates);
 
             await ShowOwnedDialogAsync(dialog);
             viewModel.RefreshVisibleVersionDisplaySettings();
